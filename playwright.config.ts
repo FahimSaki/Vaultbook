@@ -16,14 +16,22 @@ export default defineConfig({
   },
   projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
   webServer: {
-    command: `pnpm build && pnpm start -H 127.0.0.1 -p ${PORT}`,
+    command: [
+      "pnpm build",
+      "mkdir -p .next/standalone/.next/static",
+      "cp -a .next/static/. .next/standalone/.next/static/",
+      "node .next/standalone/server.js",
+    ].join(" && "),
     url: `http://127.0.0.1:${PORT}/api/heartbeat`,
     reuseExistingServer: !process.env.CI,
     timeout: 300_000,
     env: {
       ...(process.env as Record<string, string>),
+      HOSTNAME: "127.0.0.1",
+      PORT: String(PORT),
       DEPLOY_MODE: "portable",
       DATA_DIR: ".e2e-data",
+      MIGRATIONS_DIR: "src/server/db/migrations",
       NEXT_TELEMETRY_DISABLED: "1",
     },
   },

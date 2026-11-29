@@ -35,7 +35,20 @@ test("setup, add a product with a photo, record a sale, visit every page", async
   await page.getByRole("button", { name: "Create vault" }).click();
 
   // recovery code screen: prove "I wrote it down" by typing the last 6 characters
-  const code = (await page.locator("code").first().innerText()).trim();
+  const recoveryCode = page.locator("code").first();
+
+  try {
+    await recoveryCode.waitFor({ timeout: 20_000 });
+  } catch {
+    throw new Error(
+      "Recovery screen never appeared.\nPage URL: " +
+        page.url() +
+        "\nPage text:\n" +
+        (await page.locator("body").innerText()),
+    );
+  }
+
+  const code = (await recoveryCode.innerText()).trim();
   await page.getByLabel(/last 6 characters/i).fill(code.slice(-6));
   await page.getByRole("link", { name: "Continue" }).click();
   await expect(page).toHaveURL(/\/products$/);
