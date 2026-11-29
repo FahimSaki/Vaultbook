@@ -91,6 +91,19 @@ describe("services", () => {
     ).toBe(1);
   });
 
+  it("no buy-list suggestion when the reorder level is 0", async () => {
+    const p = await make({
+      sku: "Z1",
+      reorderLevel: 0,
+      initialStock: 1,
+      costCents: null,
+    });
+    await recordMovement(owner, { productId: p.id, type: "sale", qty: 1 });
+    expect(await count("SELECT count(*)::int AS n FROM buy_list_items")).toBe(
+      0,
+    );
+  });
+
   it("two parallel sales of the last unit: exactly one succeeds", async () => {
     const p = await make({ sku: "R1", initialStock: 1, costCents: null });
     const sale = () =>

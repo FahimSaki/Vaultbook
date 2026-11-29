@@ -54,13 +54,12 @@ describe("vault", () => {
     expect(await skus()).toEqual(["A1"]);
   });
 
-  it("wrong password is rejected and nothing opens", async () => {
+  it("a wrong password does not lock a live session", async () => {
     await createVault(PW, "Shop");
-    await lockVault();
     await expect(unlockVault("not the password!!")).rejects.toThrow(
       /Wrong password/,
     );
-    expect(getSession()).toBeNull();
+    expect(getSession()).not.toBeNull();
   });
 
   it("a flipped byte makes unlock fail", async () => {

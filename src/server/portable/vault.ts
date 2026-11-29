@@ -82,7 +82,11 @@ async function start(
   salt: Buffer,
   wrappedKek: Buffer,
 ): Promise<Session> {
-  await migrate(pgliteExec(pg), config.migrationsDir, portableFilter); // also applies upgrades
+  const applied = await migrate(
+    pgliteExec(pg),
+    config.migrationsDir,
+    portableFilter,
+  );
   const db = drizzle(pg, { schema }) as unknown as Db;
   const [org] = await db.select().from(schema.organizations).limit(1);
 
@@ -103,6 +107,8 @@ async function start(
     id: randomBytes(8).toString("hex"),
   };
   g.__vb = s;
+  if (applied.length) markDirty(); // persist schema upgrades even if the user changes nothing
+
   if (!g.__vbIdle) {
     g.__vbIdle = setInterval(() => {
       if (g.__vb && Date.now() - g.__vb.lastActive > IDLE_MS)
@@ -150,7 +156,7 @@ export const __resetThrottleForTests = () => {
 export async function unlockVault(password: string): Promise<Session> {
   if (Date.now() < failures.until)
     throw new UserError("Too many attempts. Wait a moment.");
-  if (g.__vb) await lockVault({ force: true });
+  await flush(); // pending edits reach disk before we read the file
   const { salt, wrappedKek, body } = parse(await fs.readFile(vaultPath()));
   const kek = deriveKekFromPassword(password, salt);
   let tar: Buffer;
@@ -162,6 +168,7 @@ export async function unlockVault(password: string): Promise<Session> {
     throw new UserError("Wrong password.");
   }
   failures.n = 0;
+  if (g.__vb) await lockVault({ force: true }); // only once the password is proven
   const pg = new PGlite({ loadDataDir: new Blob([new Uint8Array(tar)]) });
   await pg.waitReady;
   return start(pg, kek, salt, wrappedKek);
@@ -285,8 +292,7 @@ export async function unlockWithRecovery(
 ): Promise<string> {
   if (newPassword.length < 12)
     throw new UserError("Use at least 12 characters.");
-
-  if (g.__vb) await lockVault({ force: true });
+  await flush();
   const { salt, wrappedKek, body } = parse(await fs.readFile(vaultPath()));
   let kek: Buffer, tar: Buffer;
   try {
@@ -295,6 +301,7 @@ export async function unlockWithRecovery(
   } catch {
     throw new UserError("That recovery code is not valid.");
   }
+  if (g.__vb) await lockVault({ force: true });
   const pg = new PGlite({ loadDataDir: new Blob([new Uint8Array(tar)]) });
   await pg.waitReady;
   const s = await start(pg, kek, salt, wrappedKek);

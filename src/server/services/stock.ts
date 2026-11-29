@@ -88,7 +88,7 @@ export async function insertMovement(
       .from(products)
       .where(eq(products.id, input.productId));
     if (!p || p.archivedAt) throw new UserError("Product not found.");
-    if (p.stockOnHand <= p.reorderLevel) {
+    if (p.reorderLevel > 0 && p.stockOnHand <= p.reorderLevel) {
       await tx
         .insert(buyListItems)
         .values({

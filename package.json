@@ -29,6 +29,7 @@
     "clsx": "^2.1.1",
     "detect-libc": "2.1.2",
     "drizzle-orm": "^0.45.4",
+    "geist": "^1.9.2",
     "lucide-react": "^1.73.0",
     "next": "16.4.6",
     "papaparse": "^5.7.1",
@@ -45,7 +46,7 @@
   "devDependencies": {
     "@playwright/test": "^1.65.1",
     "@tailwindcss/turbopack": "4.3.3",
-    "@types/node": "^20",
+    "@types/node": "^22",
     "@types/papaparse": "^5.5.2",
     "@types/pg": "^8.23.1",
     "@types/react": "^19",
