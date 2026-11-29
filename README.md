@@ -127,7 +127,7 @@ erDiagram
 
 ### Key hierarchy
 
-```
+```text
 Owner password (portable)  or  MASTER_KEY secret (self-host / cloud)
         │  scrypt (password)  /  used directly (secret)
         ▼

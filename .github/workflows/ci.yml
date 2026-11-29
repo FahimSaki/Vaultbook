@@ -45,7 +45,7 @@ jobs:
         runs-on: ubuntu-latest
         steps:
             - uses: actions/checkout@v4
-            - run: ./scripts/test-restore.sh
+            - run: bash ./scripts/test-restore.sh
 
     e2e:
         runs-on: ubuntu-latest
