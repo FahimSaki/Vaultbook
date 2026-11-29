@@ -6,7 +6,7 @@
 
 [![ci](https://github.com/FahimSaki/Vaultbook/actions/workflows/ci.yml/badge.svg)](https://github.com/FahimSaki/Vaultbook/actions/workflows/ci.yml)
 
-**Live demo:** https://vaultbook-demo.vercel.app (fake data, reset daily)
+**Live demo:** <https://vaultbook-demo.vercel.app> (fake data, reset daily)
 Owner `owner@demo.example` / `owner-demo-pass` · Staff `staff@demo.example` / `staff-demo-pass`
 Log in as both and compare: the staff account never sees a cost, a margin or an audit entry.
 
@@ -65,7 +65,7 @@ git clone https://github.com/FahimSaki/Vaultbook.git && cd Vaultbook
 docker compose --env-file .env.selfhost -f docker-compose.selfhost.yml up -d --build
 ```
 
-Open http://localhost:3000. The first account you create becomes the owner of the shop; add staff from the **Team** page. Sign-up closes after the first user unless you set `ALLOW_SIGNUP=1`.
+Open <http://localhost:3000>. The first account you create becomes the owner of the shop; add staff from the **Team** page. Sign-up closes after the first user unless you set `ALLOW_SIGNUP=1`.
 
 - Keep an offline copy of `MASTER_KEY` (without it the encrypted costs and photos cannot be recovered) and `BACKUP_KEY`.
 - For other devices on your network or a VPS, put Caddy in front: `shop.example.com { reverse_proxy app:3000 }`, and set `BETTER_AUTH_URL` to the public address.
@@ -172,4 +172,4 @@ See [docs/decisions.md](docs/decisions.md). Short version: SQL-first migrations,
 
 ## License
 
-AGPL-3.0, with the attribution requirement in the `LICENSE` file (section 7 additional terms). Any modified version or service based on this software must display: "Powered by Vaultbook – (https://github.com/FahimSaki/Vaultbook.git)" in its documentation, README or legal notice.
+AGPL-3.0, with the attribution requirement in the `LICENSE` file (section 7 additional terms). Any modified version or service based on this software must display: "Powered by Vaultbook – (<https://github.com/FahimSaki/Vaultbook.git>)" in its documentation, README or legal notice.

@@ -13,6 +13,7 @@ export async function hostedSession() {
 }
 
 export async function signupAllowed(): Promise<boolean> {
+  if (process.env.DEMO === "1") return false;
   if (config.allowSignup) return true;
   const rows = await getDb().select({ id: user.id }).from(user).limit(1);
   return rows.length === 0;
