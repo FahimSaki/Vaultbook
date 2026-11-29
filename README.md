@@ -6,7 +6,7 @@
 
 [![ci](https://github.com/FahimSaki/Vaultbook/actions/workflows/ci.yml/badge.svg)](https://github.com/FahimSaki/Vaultbook/actions/workflows/ci.yml)
 
-**Live demo:** https://YOUR-DEMO.vercel.app (fake data, reset daily)
+**Live demo:** https://vaultbook-demo.vercel.app (fake data, reset daily)
 Owner `owner@demo.example` / `owner-demo-pass` · Staff `staff@demo.example` / `staff-demo-pass`
 Log in as both and compare: the staff account never sees a cost, a margin or an audit entry.
 
