@@ -51,7 +51,25 @@ jobs:
           cd dist
           if [ "$RUNNER_OS" = Windows ]; then 7z a ../vaultbook-portable-${{ runner.os }}.zip Vaultbook-Portable
           else zip -rq ../vaultbook-portable-${{ runner.os }}.zip Vaultbook-Portable; fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: vaultbook-portable-${{ runner.os }}
+          path: vaultbook-portable-${{ runner.os }}.zip
+          if-no-files-found: error
+
+  release:
+    needs: portable
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: release-files
+          pattern: vaultbook-portable-*
+          merge-multiple: true
+
       - uses: softprops/action-gh-release@v2
         with:
-          files: vaultbook-portable-*.zip
+          files: release-files/*.zip
           prerelease: ${{ contains(github.ref_name, '-') }}
