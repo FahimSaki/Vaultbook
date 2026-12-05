@@ -6,23 +6,53 @@ import { listCategories } from "@/server/services/categories";
 import { formatMoney } from "@/lib/money";
 import { Button, buttonVariants } from "@/components/ui/button";
 
+const PAGE_SIZE = 50;
+
 const field =
   "rounded-lg border border-input bg-background px-3 py-1.5 text-sm";
 
 export default async function ProductsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ q?: string; low?: string; c?: string }>;
+  searchParams: Promise<{
+    q?: string;
+    low?: string;
+    c?: string;
+    page?: string;
+  }>;
 }) {
   const ctx = await getCtx();
-  const { q, low, c } = await searchParams;
+  const { q, low, c, page } = await searchParams;
   const categoryId = c && z.uuid().safeParse(c).success ? c : undefined;
-  const [rows, cats] = await Promise.all([
-    listProducts(ctx, { q, lowStock: low === "1", categoryId }),
+  const pageNo = Math.min(10_000, Math.max(1, Math.floor(Number(page)) || 1));
+
+  const [fetched, cats] = await Promise.all([
+    listProducts(ctx, {
+      q,
+      lowStock: low === "1",
+      categoryId,
+      limit: PAGE_SIZE + 1,
+      offset: (pageNo - 1) * PAGE_SIZE,
+    }),
     listCategories(ctx),
   ]);
+
+  const hasNext = fetched.length > PAGE_SIZE;
+  const rows = fetched.slice(0, PAGE_SIZE);
+
+  const link = (p: number) => {
+    const sp = new URLSearchParams();
+    if (q) sp.set("q", q);
+    if (low === "1") sp.set("low", "1");
+    if (categoryId) sp.set("c", categoryId);
+    if (p > 1) sp.set("page", String(p));
+    const s = sp.toString();
+    return "/products" + (s ? "?" + s : "");
+  };
+
   const catName = new Map(cats.map((x) => [x.id, x.name]));
   const owner = ctx.role === "owner";
+
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -58,6 +88,7 @@ export default async function ProductsPage({
           Add product
         </Link>
       </div>
+
       <table className="w-full text-sm">
         <thead className="text-left text-muted-foreground">
           <tr>
@@ -104,6 +135,26 @@ export default async function ProductsPage({
           ) : null}
         </tbody>
       </table>
+
+      {pageNo > 1 || hasNext ? (
+        <nav className="flex items-center justify-between text-sm">
+          {pageNo > 1 ? (
+            <Link className="underline" href={link(pageNo - 1)}>
+              ← Previous
+            </Link>
+          ) : (
+            <span />
+          )}
+          <span className="text-muted-foreground">Page {pageNo}</span>
+          {hasNext ? (
+            <Link className="underline" href={link(pageNo + 1)}>
+              Next →
+            </Link>
+          ) : (
+            <span />
+          )}
+        </nav>
+      ) : null}
     </div>
   );
 }

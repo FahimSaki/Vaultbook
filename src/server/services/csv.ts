@@ -19,6 +19,8 @@ const ok = (fn: () => unknown) => () => {
 };
 const money = (v: string) => ok(() => toCents(v))();
 const cur = (v: string) => ok(() => normalizeCurrency(v))();
+// reverses the export's formula-injection guard ('=SUM(A1) -> =SUM(A1))
+const unguard = (v: string) => v.replace(/^'(?=[=+\-@\t\r])/, "");
 
 const CsvRow = z.object({
   sku: z.string().trim().min(1, "SKU is required").max(64),
@@ -54,7 +56,7 @@ export function parseCsv(input: string) {
     const clean = Object.fromEntries(
       Object.entries(raw).map(([k, v]) => [
         k,
-        typeof v === "string" && v.trim() === "" ? undefined : v,
+        typeof v === "string" ? (v.trim() === "" ? undefined : unguard(v)) : v,
       ]),
     );
     const r = CsvRow.safeParse(clean);

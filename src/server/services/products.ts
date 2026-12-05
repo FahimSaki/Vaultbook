@@ -77,6 +77,7 @@ export async function listProducts(
     lowStock?: boolean;
     categoryId?: string;
     limit?: number;
+    offset?: number;
   } = {},
 ): Promise<(ProductDTO | ProductOwnerDTO)[]> {
   const dek = ctx.role === "owner" ? await getDek(ctx) : undefined;
@@ -101,8 +102,9 @@ export async function listProducts(
             f.categoryId ? eq(products.categoryId, f.categoryId) : undefined,
           ),
         )
-        .orderBy(asc(products.name))
-        .limit(f.limit ?? 200);
+        .orderBy(asc(products.name), asc(products.id))
+        .limit(f.limit ?? 200)
+        .offset(f.offset ?? 0);
 
       const base = rows.map(toDTO);
       return dek ? attachCosts(tx, ctx, dek, base) : base; // staff never get cost fields
@@ -110,6 +112,19 @@ export async function listProducts(
     { write: false },
   );
 }
+
+export const listProductOptions = (ctx: Ctx) =>
+  withTenant(
+    ctx,
+    (tx) =>
+      tx
+        .select({ id: products.id, sku: products.sku, name: products.name })
+        .from(products)
+        .where(isNull(products.archivedAt))
+        .orderBy(asc(products.name), asc(products.id))
+        .limit(5000),
+    { write: false },
+  );
 
 export async function createProduct(ctx: Ctx, raw: unknown) {
   const input = ProductInput.parse(raw);

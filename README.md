@@ -48,8 +48,8 @@ Nothing here is invented cryptography: it is AES-256-GCM and scrypt from the Nod
 
 ### Portable (USB)
 
-1. Download `vaultbook-portable-Windows.zip` (or `-Linux.zip`) from the [Releases](https://github.com/FahimSaki/Vaultbook/releases) page and unzip it onto the stick (format it exFAT).
-2. Double-click `start.bat` (Windows) or run `start.sh` (Linux, macOS).
+1. Download `vaultbook-portable-Windows.zip` (or `vaultbook-portable-Linux.zip`) from the [Releases](https://github.com/FahimSaki/Vaultbook/releases) page and unzip it onto the stick (format it exFAT).
+2. Double-click `start.bat` (Windows) or run `bash start.sh` (Linux). There is no macOS build yet.
 3. First run: choose a passphrase of 12+ characters and **write the recovery code on paper**.
 4. Close the browser window when you are done. Vaultbook seals the vault and exits. Never pull the stick while the black window is open.
 
@@ -151,12 +151,7 @@ Changing the password or rotating `MASTER_KEY` means re-wrapping one small DEK, 
 
 ## Performance
 
-<!-- Fill in from `pnpm db:seed --large` (it prints EXPLAIN ANALYZE timings), before and after any index you add:
-| Query | Before | After |
-| --- | --- | --- |
--->
-
-Dashboard queries were measured on a seeded 5,000-product, 100,000-movement database with `EXPLAIN ANALYZE`; see `scripts/seed.ts`.
+Not benchmarked yet. `pnpm db:seed --large` creates 5,000 products and 100,000 movements so the dashboard queries can be measured with `EXPLAIN ANALYZE`. Results will be added here.
 
 ## Design decisions
 
@@ -169,6 +164,8 @@ See [docs/decisions.md](docs/decisions.md). Short version: SQL-first migrations,
 - No 2FA, no key-rotation tool yet, no audit-log viewer page (entries are recorded).
 - Portable mode cannot stop the host operating system from paging memory to disk, or from keeping browser traces if the launcher falls back to the default browser. Use computers you trust.
 - Currency is a per-product label; there is no conversion and no multi-currency totals (the dashboard groups by currency).
+- No macOS build yet; portable releases are Windows and Linux only.
+- Photo uploads are turned off on the hosted demo (no object storage is configured there). Self-host and portable editions support photos.
 
 ## License
 

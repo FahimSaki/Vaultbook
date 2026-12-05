@@ -15,6 +15,11 @@ export async function POST(
   if (blocked) return blocked;
   const ctx = await getCtxOrNull();
   if (!ctx) return Response.json({ error: "Locked" }, { status: 401 });
+  if (process.env.DEMO === "1" && !process.env.S3_BUCKET)
+    return Response.json(
+      { error: "Photo uploads are disabled in the demo." },
+      { status: 403 },
+    );
   const declared = Number(req.headers.get("content-length"));
   if (declared > MAX_IMAGE_BYTES + 1024 * 1024)
     return Response.json({ error: "Max 5 MB" }, { status: 413 });

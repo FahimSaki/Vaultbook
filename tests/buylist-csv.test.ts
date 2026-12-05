@@ -88,4 +88,16 @@ describe("csv", () => {
     expect(o).toContain("'=SUM(A1)");
     expect(await exportCsv(staff)).not.toContain("cost");
   });
+
+  it("re-imports an export unchanged, including formula-guarded names", async () => {
+    await createProduct(owner, {
+      sku: "A1",
+      name: "=SUM(A1)",
+      sellPriceCents: 1000,
+      initialStock: 1,
+    });
+    const { rows, errors } = parseCsv(await exportCsv(owner));
+    expect(errors).toEqual([]);
+    expect(rows[0].name).toBe("=SUM(A1)");
+  });
 });

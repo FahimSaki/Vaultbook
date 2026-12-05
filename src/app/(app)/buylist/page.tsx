@@ -1,10 +1,10 @@
 import Link from "next/link";
 import { getCtx } from "@/server/auth/ctx";
 import { listBuyList, type BuyStatus } from "@/server/services/buylist";
-import { listProducts } from "@/server/services/products";
 import { Button } from "@/components/ui/button";
 import { AddBuyItemForm, ReceiveForm } from "@/components/BuyListForms";
 import { receiveBuyItemAction, setStatusAction } from "./actions";
+import { listProductOptions } from "@/server/services/products";
 
 const TABS = ["open", "ordered", "received"] as const;
 
@@ -19,7 +19,7 @@ export default async function BuyListPage({
     ? (status as BuyStatus)
     : "open";
   const items = await listBuyList(ctx, current);
-  const prods = await listProducts(ctx, { limit: 500 });
+  const prods = await listProductOptions(ctx);
   return (
     <div className="space-y-6">
       <h1 className="text-xl font-semibold">Buy list</h1>

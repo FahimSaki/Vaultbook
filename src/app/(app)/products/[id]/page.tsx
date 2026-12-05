@@ -24,6 +24,7 @@ export default async function ProductPage({
   const images = await listImages(ctx, id);
   const { product: p, movements, points } = d;
   const owner = ctx.role === "owner";
+  const uploadsOff = process.env.DEMO === "1" && !process.env.S3_BUCKET;
 
   return (
     <div className="space-y-8">
@@ -78,7 +79,7 @@ export default async function ProductPage({
 
       <section className="space-y-2">
         <h2 className="font-medium">Photos</h2>
-        <ImageGallery productId={id} ids={images} />
+        <ImageGallery productId={id} ids={images} canUpload={!uploadsOff} />
       </section>
 
       <section className="space-y-2">

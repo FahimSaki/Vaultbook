@@ -5,9 +5,11 @@ import { useRouter } from "next/navigation";
 export function ImageGallery({
   productId,
   ids,
+  canUpload = true,
 }: {
   productId: string;
   ids: string[];
+  canUpload?: boolean;
 }) {
   const router = useRouter();
   const [err, setErr] = useState("");
@@ -66,16 +68,23 @@ export function ImageGallery({
           </div>
         ))}
       </div>
-      <input
-        type="file"
-        accept="image/jpeg,image/png,image/webp"
-        multiple
-        disabled={busy}
-        onChange={(e) => {
-          void upload(e.target.files);
-          e.target.value = "";
-        }}
-      />
+
+      {canUpload ? (
+        <input
+          type="file"
+          accept="image/jpeg,image/png,image/webp"
+          multiple
+          disabled={busy}
+          onChange={(e) => {
+            void upload(e.target.files);
+            e.target.value = "";
+          }}
+        />
+      ) : (
+        <p className="text-sm text-muted-foreground">
+          Photo uploads are turned off in the demo.
+        </p>
+      )}
       {busy ? (
         <p className="text-sm text-muted-foreground">Uploading…</p>
       ) : null}
