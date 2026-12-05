@@ -51,7 +51,7 @@ jobs:
           cd dist
           if [ "$RUNNER_OS" = Windows ]; then 7z a ../vaultbook-portable-${{ runner.os }}.zip Vaultbook-Portable
           else zip -rq ../vaultbook-portable-${{ runner.os }}.zip Vaultbook-Portable; fi
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: vaultbook-portable-${{ runner.os }}
           path: vaultbook-portable-${{ runner.os }}.zip
