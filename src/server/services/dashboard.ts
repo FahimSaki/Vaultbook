@@ -21,7 +21,11 @@ export async function dashboard(ctx: Ctx) {
       const [counts] = await tx
         .select({
           total: sql<number>`count(*)::int`,
-          low: sql<number>`(count(*) filter (where ${products.stockOnHand} <= ${products.reorderLevel}))::int`,
+          low: sql<number>`(count(*) filter (
+            where ${products.reorderLevel} > 0
+            and ${products.stockOnHand} > 0
+            and ${products.stockOnHand} <= ${products.reorderLevel}
+          ))::int`,
         })
         .from(products)
         .where(live);

@@ -1,4 +1,14 @@
-import { and, asc, desc, eq, ilike, isNull, or, sql } from "drizzle-orm";
+import {
+  and,
+  asc,
+  desc,
+  eq,
+  ilike,
+  inArray,
+  isNull,
+  or,
+  sql,
+} from "drizzle-orm";
 import { z } from "zod";
 import type { Db } from "@/server/db/client";
 import { withTenant, type Ctx } from "@/server/db/tenant";
@@ -32,7 +42,8 @@ const toDTO = (p: Row): ProductDTO => ({
   currency: p.currency,
   stockOnHand: p.stockOnHand,
   reorderLevel: p.reorderLevel,
-  lowStock: p.stockOnHand <= p.reorderLevel,
+  lowStock:
+    p.reorderLevel > 0 && p.stockOnHand > 0 && p.stockOnHand <= p.reorderLevel,
 });
 
 const withCost = (p: ProductDTO, cost: number | null): ProductOwnerDTO => ({
@@ -44,19 +55,25 @@ const withCost = (p: ProductDTO, cost: number | null): ProductOwnerDTO => ({
       : null,
 });
 
-export async function latestCosts(tx: Db, ctx: Ctx, dek: Buffer) {
+export async function latestCosts(
+  tx: Db,
+  ctx: Ctx,
+  dek: Buffer,
+  productIds?: string[],
+) {
+  if (productIds && productIds.length === 0) return new Map<string, number>();
   const latest = await tx
     .selectDistinctOn([costHistory.productId], {
       productId: costHistory.productId,
       costEnc: costHistory.costEnc,
     })
     .from(costHistory)
+    .where(productIds ? inArray(costHistory.productId, productIds) : undefined)
     .orderBy(
       costHistory.productId,
       desc(costHistory.createdAt),
       desc(costHistory.id),
     );
-
   return new Map(
     latest.map((r) => [
       r.productId,
@@ -66,7 +83,9 @@ export async function latestCosts(tx: Db, ctx: Ctx, dek: Buffer) {
 }
 
 async function attachCosts(tx: Db, ctx: Ctx, dek: Buffer, rows: ProductDTO[]) {
-  const costs = await latestCosts(tx, ctx, dek);
+  // Postgres allows ~65k bind parameters, so big exports fall back to "all products"
+  const ids = rows.length <= 1000 ? rows.map((p) => p.id) : undefined;
+  const costs = await latestCosts(tx, ctx, dek, ids);
   return rows.map((p) => withCost(p, costs.get(p.id) ?? null));
 }
 
@@ -97,7 +116,11 @@ export async function listProducts(
               ? or(ilike(products.name, like), ilike(products.sku, like))
               : undefined,
             f.lowStock
-              ? sql`${products.stockOnHand} <= ${products.reorderLevel}`
+              ? sql`
+                  ${products.reorderLevel} > 0
+                  AND ${products.stockOnHand} > 0
+                  AND ${products.stockOnHand} <= ${products.reorderLevel}
+                  `
               : undefined,
             f.categoryId ? eq(products.categoryId, f.categoryId) : undefined,
           ),

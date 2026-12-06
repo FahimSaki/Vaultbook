@@ -273,16 +273,31 @@ async function rekey(s: Session, newPassword: string): Promise<string> {
   const salt = newSalt();
   const newKek = deriveKekFromPassword(newPassword, salt);
   const recovery = randomBytes(32);
-  await s.pg.query("UPDATE organizations SET wrapped_dek = $1 WHERE id = $2", [
-    wrapDek(newKek, s.dek, s.orgId),
-    s.orgId,
-  ]);
-  s.kek.fill(0);
+  const prev = { kek: s.kek, salt: s.salt, wrappedKek: s.wrappedKek };
+  const setWrapped = (kek: Buffer) =>
+    s.pg.query("UPDATE organizations SET wrapped_dek = $1 WHERE id = $2", [
+      wrapDek(kek, s.dek, s.orgId),
+      s.orgId,
+    ]);
+
+  await setWrapped(newKek);
   s.kek = newKek;
   s.salt = salt;
   s.wrappedKek = seal(recovery, newKek, "recovery");
   s.dirty = true;
-  await flush();
+  try {
+    await flush();
+  } catch (e) {
+    // the file on disk is still the old one, so put the session back to match it
+    await setWrapped(prev.kek);
+    s.kek = prev.kek;
+    s.salt = prev.salt;
+    s.wrappedKek = prev.wrappedKek;
+    s.dirty = true;
+    newKek.fill(0);
+    throw e;
+  }
+  prev.kek.fill(0); // only wipe the old key once the new file is safely written
   return recovery.toString("base64url");
 }
 

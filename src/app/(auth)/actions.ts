@@ -10,15 +10,17 @@ import {
   lockVault,
 } from "@/server/portable/vault";
 import { setSessionCookie } from "@/server/portable/session";
+import { assertLocalHost } from "@/server/portable/host";
 
 type State = { error?: string; recovery?: string } | null;
 const str = (f: FormData, k: string) => String(f.get(k) ?? "");
-const portableOnly = () => {
+const portableOnly = async () => {
   if (!isPortable) throw new Error("Portable edition only.");
+  await assertLocalHost();
 };
 
 export async function setupAction(_: State, form: FormData): Promise<State> {
-  portableOnly();
+  await portableOnly();
   if (str(form, "password") !== str(form, "confirm"))
     return { error: "Passwords do not match." };
   try {
@@ -35,7 +37,7 @@ export async function setupAction(_: State, form: FormData): Promise<State> {
 }
 
 export async function unlockAction(_: State, form: FormData): Promise<State> {
-  portableOnly();
+  await portableOnly();
   try {
     await unlockVault(str(form, "password"));
     await setSessionCookie();
@@ -47,7 +49,7 @@ export async function unlockAction(_: State, form: FormData): Promise<State> {
 }
 
 export async function recoverAction(_: State, form: FormData): Promise<State> {
-  portableOnly();
+  await portableOnly();
   if (str(form, "password") !== str(form, "confirm"))
     return { error: "Passwords do not match." };
   try {

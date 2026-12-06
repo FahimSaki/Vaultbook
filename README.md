@@ -166,6 +166,7 @@ See [docs/decisions.md](docs/decisions.md). Short version: SQL-first migrations,
 - Currency is a per-product label; there is no conversion and no multi-currency totals (the dashboard groups by currency).
 - No macOS build yet; portable releases are Windows and Linux only.
 - Photo uploads are turned off on the hosted demo (no object storage is configured there). Self-host and portable editions support photos.
+- Archived products cannot be restored from the UI, and their SKU stays reserved.
 
 ## License
 

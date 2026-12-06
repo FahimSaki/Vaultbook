@@ -7,15 +7,20 @@ Free-tier limits and terms change, so check each provider's current pricing page
 
 1. Create a project. Copy two connection strings from the dashboard: the **direct** one and the **pooled** one (its host contains `-pooler`).
 2. In the Neon **SQL editor** (not the Roles UI), create the app role:
+
    ```sql
    CREATE ROLE vb_app LOGIN PASSWORD 'a-long-random-password' NOSUPERUSER NOBYPASSRLS;
    SELECT rolbypassrls FROM pg_roles WHERE rolname = 'vb_app';   -- must be: f
    ```
+
    Roles created through the Neon console may get `BYPASSRLS`. `vb_app` must not, or every policy is silently skipped.
+
 3. Run the migrations once as the **owner** role (`neondb_owner`, direct URL). `0002_rls.sql` grants to `vb_app`, so the role must exist first:
+
    ```bash
    MIGRATION_DATABASE_URL='postgres://neondb_owner:...@ep-xxx.../neondb?sslmode=require' pnpm exec tsx scripts/migrate.ts
    ```
+
 4. Build the `vb_app` connection strings by swapping the user and password into the same hosts:
    `DATABASE_URL` = pooled host + `vb_app`; `SEED_DATABASE_URL` = direct host + owner role.
 5. Create a second Neon **branch** for tests and run `tests/pooled.test.ts` against it (see the header of that file).
@@ -27,8 +32,7 @@ Any S3-compatible bucket works (Cloudflare R2, Supabase Storage, Backblaze B2...
 ## 3. Seed it once from your laptop
 
 ```bash
-cp .env.demo.example .env.demo   # fill it in
-pnpm db:seed-demo                # add this script: "db:seed-demo": "tsx --env-file=.env.demo scripts/seed-demo.ts"
+pnpm db:seed-demo
 ```
 
 ## 4. Vercel
@@ -47,7 +51,7 @@ Import the GitHub repo. Set these environment variables (Production):
 | `DEMO`               | `1`                                                                       |
 | `CRON_SECRET`        | `openssl rand -hex 32` (Vercel sends it as a bearer token to cron routes) |
 
-Do **not** set `MIGRATION_DATABASE_URL` or `ALLOW_SIGNUP` on Vercel. `vercel.json` already schedules `/api/cron/reset-demo` for 03:00 UTC daily.
+Do not set MIGRATION_DATABASE_URL or ALLOW_SIGNUP on Vercel. The nightly reset is triggered by an external cron (cron-job.org): GET <https://vaultbook-demo.vercel.app/api/cron/reset-demo>, daily at 03:00 UTC, with the header Authorization: Bearer <CRON_SECRET>. Set the job's request timeout to at least 60 seconds, which is the route's maxDuration.
 
 Trigger the first reset by hand to prove it works:
 

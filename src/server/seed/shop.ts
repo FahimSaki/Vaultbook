@@ -1,6 +1,8 @@
+import { eq } from "drizzle-orm";
+import { recordMovement } from "@/server/services/stock";
 import sharp from "sharp";
 import { withTenant, type Ctx } from "@/server/db/tenant";
-import { priceHistory, stockMovements } from "@/server/db/schema";
+import { priceHistory, products, stockMovements } from "@/server/db/schema";
 import { createProduct } from "@/server/services/products";
 import { addCategory, listCategories } from "@/server/services/categories";
 import { createImageRow } from "@/server/services/images";
@@ -173,5 +175,25 @@ export async function seedShop(ctx: Ctx, opts: { photos?: boolean } = {}) {
     await tx.insert(stockMovements).values(purchases); // before the sales, so stock never dips below zero
     await tx.insert(stockMovements).values(sales);
   });
+  // Sell a few products down to their reorder level through the normal service,
+  // so the dashboard shows low stock and the buy list gets auto-suggested rows.
+  for (const m of made.slice(0, 4)) {
+    const [p] = await withTenant(
+      ctx,
+      (tx) =>
+        tx
+          .select({ stock: products.stockOnHand })
+          .from(products)
+          .where(eq(products.id, m.id)),
+      { write: false },
+    );
+    if (p && p.stock > 2)
+      await recordMovement(ctx, {
+        productId: m.id,
+        type: "sale",
+        qty: p.stock - 2,
+        note: "Seed sale",
+      });
+  }
   return made.length;
 }

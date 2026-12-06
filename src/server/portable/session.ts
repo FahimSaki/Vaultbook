@@ -2,6 +2,7 @@ import { createHmac, randomBytes, timingSafeEqual } from "node:crypto";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { getSession, vaultExists } from "./vault";
+import { assertLocalHost } from "./host";
 
 const g = globalThis as unknown as { __vbSecret?: Buffer };
 const secret = (g.__vbSecret ??= randomBytes(32)); // new secret on every app start
@@ -28,6 +29,7 @@ export async function setSessionCookie() {
 }
 
 export async function portableCtxOrNull() {
+  await assertLocalHost();
   const s = getSession();
   const raw = (await cookies()).get(COOKIE)?.value ?? "";
   const [id, exp, sig] = raw.split(".");

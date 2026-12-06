@@ -27,7 +27,7 @@ Unwrapped data keys live only in server memory (hosted: short in-process cache, 
 
 ### Portable edition specifics
 
-- Listens on `127.0.0.1` only, rejects any `Host` header that is not localhost, and the packaged app makes no outbound requests (verified by a Playwright test).
+- Listens on `127.0.0.1` only, rejects any `Host` header that is not localhost, and the browser makes no requests to non-local hosts (verified by a Playwright test). The server process makes no outbound connections by design (telemetry off, no CDN assets), but that is not tested.
 - One owner. A signed, `httpOnly`, `SameSite=Strict` cookie whose signing secret is random per process start; restarting the app invalidates it.
 - Wrong-password attempts are delayed (2, 4, 8... up to 60 seconds). The delay protects the running server; scrypt cost is what slows offline attacks on a stolen file.
 - Saves write a temp file, flush, and atomically rename. Rotating `vault.enc.bak1..5` copies are kept.

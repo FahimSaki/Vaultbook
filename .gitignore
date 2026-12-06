@@ -44,7 +44,7 @@ next-env.d.ts
 .devdata/
 dist/
 /data/
-
+backups/
 !.env.example
 !.env.demo.example
 .e2e-data/

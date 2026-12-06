@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach, afterEach } from "vitest";
+import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
@@ -78,5 +78,25 @@ describe("changePassword", () => {
     const raw = await readVaultForBackup();
     expect(raw.includes("UNIQUE-BACKUP-SKU")).toBe(false);
     expect(raw.subarray(0, 8).toString()).toBe("VBVAULT1");
+  });
+
+  it("a failed save keeps the old password and old recovery code working", async () => {
+    const oldCode = await createVault(PW, "Shop");
+    await addProduct("A1");
+    const real = fs.rename.bind(fs);
+    vi.spyOn(fs, "rename").mockImplementation(
+      async (...a: Parameters<typeof fs.rename>) => {
+        if (String(a[1]).endsWith("vault.enc")) throw new Error("power cut");
+        return real(...a);
+      },
+    );
+    await expect(changePassword(PW, NEW_PW)).rejects.toThrow("power cut");
+    vi.restoreAllMocks();
+    await lockVault();
+
+    await unlockVault(PW); // old password still opens it
+    expect(await skus()).toEqual(["A1"]);
+    await lockVault();
+    await unlockWithRecovery(oldCode, "yet another passphrase"); // old code still valid
   });
 });
